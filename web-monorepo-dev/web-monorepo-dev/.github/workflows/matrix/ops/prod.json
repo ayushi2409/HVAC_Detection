@@ -1,0 +1,10 @@
+{
+  "include": [
+    {
+      "environment": "production",
+      "resource-group": "rg-nclarity-services-production-01",
+      "app-name": "operations-production-01",
+      "workdir": "apps/operations"
+    }
+  ]
+}

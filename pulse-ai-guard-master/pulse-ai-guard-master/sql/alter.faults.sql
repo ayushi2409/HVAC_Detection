@@ -1,0 +1,5 @@
+ALTER TABLE ai_fdd.faults ADD COLUMN is_reviewed BOOLEAN DEFAULT FALSE;
+ALTER TABLE ai_fdd.faults ADD COLUMN is_resolved BOOLEAN DEFAULT FALSE;
+ALTER TABLE ai_fdd.faults ADD COLUMN sent_email BOOLEAN DEFAULT FALSE;
+ALTER TABLE ai_fdd.faults ADD COLUMN feedback TEXT;
+ALTER TABLE ai_fdd.faults ADD COLUMN device_id TEXT;

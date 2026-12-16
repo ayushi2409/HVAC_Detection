@@ -1,0 +1,51 @@
+{
+  "extends": "../../packages/tsconfig/web.json",
+  "compilerOptions": {
+    "target": "es2015",
+    "lib": [
+      "dom",
+      "dom.iterable",
+      "esnext"
+    ],
+    "allowJs": true,
+    "allowImportingTsExtensions": true,
+    "declaration": false,
+    "declarationMap": false,
+    "resolveJsonModule": true,
+    "jsx": "preserve",
+    "incremental": true,
+    "plugins": [
+      {
+        "name": "next"
+      }
+    ],
+    "baseUrl": ".",
+    "paths": {
+      "@/*": [
+        "src/*"
+      ],
+      "react": [
+        "./node_modules/@types/react"
+      ],
+      "mathjs": [
+        "./node_modules/mathjs/types/index.d.ts"
+      ]
+    }
+  },
+  "include": [
+    "./src",
+    "./src/env.d.ts",
+    "./next-env.d.ts",
+    "./dist/types/**/*.ts",
+    "next.config.mjs",
+    "tailwind.config.cjs",
+    "postcss.config.cjs",
+    ".next/types/**/*.ts",
+    "./playwright/**/*.ts",
+    "./playwright/**/*.mts"
+  ],
+  "exclude": [
+    "node_modules",
+    "./cypress"
+  ]
+}

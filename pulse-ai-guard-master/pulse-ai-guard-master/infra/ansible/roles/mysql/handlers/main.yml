@@ -1,0 +1,10 @@
+---
+- name: reload apparmor
+  ansible.builtin.service:
+    name: apparmor
+    state: reloaded
+
+- name: restart mysql
+  ansible.builtin.service:
+    name: mysql
+    state: restarted

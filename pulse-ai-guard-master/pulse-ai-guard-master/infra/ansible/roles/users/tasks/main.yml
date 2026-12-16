@@ -1,0 +1,96 @@
+---
+- name: Ensure data root exists and is traversable
+  ansible.builtin.file:
+    path: "{{ data_root }}"
+    state: directory
+    owner: root
+    group: root
+    mode: '0755'
+
+- name: Create application users with password
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    password: "{{ app_user_passwords[item.name] | password_hash('sha512', 65534 | random(seed=item.name) | string) }}"
+    update_password: on_create
+    shell: /bin/bash
+    create_home: yes
+    state: present
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  no_log: true
+
+- name: Grant sudo to users where requested
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    groups: sudo
+    append: yes
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  when: item.sudo | default(false)
+
+- name: Generate RSA SSH key for each user
+  ansible.builtin.user:
+    name: "{{ item.name }}"
+    generate_ssh_key: yes
+    ssh_key_type: rsa
+    ssh_key_bits: "{{ ssh_key_bits }}"
+    ssh_key_file: ".ssh/id_rsa"
+    ssh_key_comment: "{{ item.name }}@{{ inventory_hostname }}"
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Lock down each user's .ssh directory
+  ansible.builtin.file:
+    path: "/home/{{ item.name }}/.ssh"
+    state: directory
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: '0700'
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Lock down each user's SSH private key
+  ansible.builtin.file:
+    path: "/home/{{ item.name }}/.ssh/id_rsa"
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: '0600'
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Set correct permissions on each user's SSH public key
+  ansible.builtin.file:
+    path: "/home/{{ item.name }}/.ssh/id_rsa.pub"
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: '0644'
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Set correct permissions on each user's authorized_keys
+  ansible.builtin.file:
+    path: "/home/{{ item.name }}/.ssh/authorized_keys"
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: '0600'
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+  ignore_errors: true
+
+- name: Create per-user private directory under {{ data_root }}
+  ansible.builtin.file:
+    path: "{{ data_root }}/{{ item.name }}"
+    state: directory
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: '0700'
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"

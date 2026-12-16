@@ -1,0 +1,57 @@
+.tos_wrapper {
+  background-color: white;
+}
+
+.tos_container {
+  font-family: sans-serif;
+}
+
+p {
+  font-size: 12.5px;
+}
+
+.MsoNormal {
+  margin: 0;
+  margin-left: 17.85pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  line-height: normal;
+}
+
+.MsoListParagraph {
+  font-size: 16px;
+  margin: 0;
+  margin-left: 17.85pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  text-indent: -17.85pt;
+  line-height: normal;
+  page-break-after: avoid;
+}
+
+.MsoListParagraphCxSpFirst {
+  margin: 0;
+  margin-left: 35.7pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  text-indent: -17.85pt;
+  line-height: normal;
+}
+
+.MsoListParagraphCxSpMiddle {
+  margin: 0;
+  margin-left: 35.7pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  text-indent: -17.85pt;
+  line-height: normal;
+}
+
+.MsoListParagraphCxSpLast {
+  margin: 0;
+  margin-left: 35.7pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  text-indent: -17.85pt;
+  line-height: normal;
+}

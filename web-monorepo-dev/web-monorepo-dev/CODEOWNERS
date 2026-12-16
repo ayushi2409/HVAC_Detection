@@ -1,0 +1,15 @@
+# CODEOWNERS — nClarityAI/web-monorepo
+# Docs: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+
+# Default — Web team owns everything
+*                                                       @nClarityAI/web
+
+# CI/CD and deployment workflows — DevOps owns, Web co-reviews
+.github/                                                @nClarityAI/devops @nClarityAI/web
+
+# Docker + infra config — DevOps owns, Web co-reviews
+docker/                                                 @nClarityAI/devops @nClarityAI/web
+docker-compose.yml                                      @nClarityAI/devops @nClarityAI/web
+
+# AI FDD features — AIFDD co-owns with Web
+apps/dashboard/src/app/(private)/active-insights        @nClarityAI/aifdd @nClarityAI/web

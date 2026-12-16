@@ -1,0 +1,23 @@
+[ req ]
+default_bits = 2048
+distinguished_name = req_distinguished_name
+req_extensions = v3_req
+prompt = no
+
+[ v3_req ]
+basicConstraints = CA:FALSE
+keyUsage = nonRepudiation, digitalSignature, keyEncipherment
+subjectAltName = @alt_names
+
+[ req_distinguished_name ]
+C             = US
+ST            = Test State Or Province
+L             = Test Locality
+O             = nClarity
+OU            = nClarity
+CN            = *.local.nclarity.com
+emailAddress  = test@email.address
+
+[ alt_names ]
+DNS.1     = local.nclarity.com
+DNS.2     = *.local.nclarity.com

@@ -1,0 +1,12 @@
+{
+  "recommendations": [
+    "dbaeumer.vscode-eslint",
+    "bierner.github-markdown-preview",
+    "hextorgb.hex-to-rgb",
+    "esbenp.prettier-vscode",
+    "yoavbls.pretty-ts-errors",
+    "jock.svg",
+    "bradlc.vscode-tailwindcss",
+    "streetsidesoftware.code-spell-checker"
+  ]
+}

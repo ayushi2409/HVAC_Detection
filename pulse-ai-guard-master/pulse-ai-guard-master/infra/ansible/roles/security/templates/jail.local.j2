@@ -1,0 +1,17 @@
+# Managed by Ansible — do not edit manually
+
+[DEFAULT]
+bantime  = {{ fail2ban_bantime }}
+findtime = {{ fail2ban_findtime }}
+maxretry = {{ fail2ban_maxretry }}
+destemail = {{ fail2ban_email }}
+sendername = Fail2Ban
+action = %(action_)s
+
+[sshd]
+enabled  = true
+port     = {{ ansible_port }}
+filter   = sshd
+logpath  = /var/log/auth.log
+maxretry = {{ fail2ban_ssh_maxretry }}
+bantime  = {{ fail2ban_ssh_bantime }}

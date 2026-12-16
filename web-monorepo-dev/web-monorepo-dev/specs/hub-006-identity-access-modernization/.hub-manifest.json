@@ -1,0 +1,21 @@
+{
+  "feature": "hub-006-identity-access-modernization",
+  "hubSha": "17baa4d71db8cf303fcd96346d93a80dc3c69f4f",
+  "tasks": [
+    "T002",
+    "T025",
+    "T026",
+    "T027",
+    "T028",
+    "T051",
+    "T052",
+    "T053",
+    "T068",
+    "T069"
+  ],
+  "hashes": {
+    "spec.md": "b5b3dbf456feed88b75566c42312a9b879ebbebca103c1e76e8977d734b06f13",
+    "plan.md": "64e2411d513cd20a944cc5bcc17b1156c6c6a651a17e937b8911ea9404c822c6",
+    "tasks.md": "34ef4c8c03cfbb0bb60152ba789d1149751edfc6e8da2a33ceb7b34806b40a72"
+  }
+}

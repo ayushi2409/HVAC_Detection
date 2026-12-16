@@ -1,0 +1,15 @@
+---
+# Clone pulse-ai-guard and create per-user Python venvs on the data disk.
+#
+# Run this ONLY after every user has added their VM public key to GitHub:
+#   https://github.com/settings/keys
+#
+# Usage:
+#   ansible-playbook -i inventory playbooks/app_setup.yml
+
+- name: Set up application code and Python environments
+  hosts: web
+  become: yes
+
+  roles:
+    - { role: app_setup, tags: ['app_setup', 'git', 'venv'] }

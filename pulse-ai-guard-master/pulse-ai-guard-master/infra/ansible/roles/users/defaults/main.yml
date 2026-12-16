@@ -1,0 +1,4 @@
+---
+# All variables for the users role live in group_vars/all/vars.yml
+# (`app_users`, `data_root`, `ssh_key_bits`) and group_vars/all/vault.yml
+# (`app_user_passwords`).

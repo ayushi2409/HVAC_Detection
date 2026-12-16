@@ -1,0 +1,1 @@
+alter table ai_fdd.devices add column instructions text;

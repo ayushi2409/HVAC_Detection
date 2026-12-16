@@ -1,0 +1,16 @@
+{
+  "include": [
+    {
+      "environment": "development",
+      "resource-group": "rg-nclarity-services-development-02",
+      "app-name": "operations-development-02",
+      "workdir": "apps/operations"
+    },
+    {
+      "environment": "staging",
+      "resource-group": "rg-nclarity-services-staging-02",
+      "app-name": "operations-staging-02",
+      "workdir": "apps/operations"
+    }
+  ]
+}

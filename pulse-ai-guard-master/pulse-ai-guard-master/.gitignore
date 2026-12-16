@@ -1,0 +1,13 @@
+/venv/
+/data/
+/outputs/
+/trained_models/
+__pycache__/
+*.pyc
+.env
+/March_2026/
+/plots/
+/build/
+/.venv/
+/prompt.txt
+/logs/

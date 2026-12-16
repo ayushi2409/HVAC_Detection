@@ -1,0 +1,10 @@
+{
+  "include": [
+    {
+      "environment": "staging",
+      "resource-group": "rg-nclarity-services-staging-02",
+      "app-name": "dashboard-staging-02",
+      "workdir": "apps/dashboard"
+    }
+  ]
+}

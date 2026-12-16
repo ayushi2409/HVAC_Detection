@@ -1,0 +1,9 @@
+.table-container {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.ag-layout-auto-height {
+  min-height: 50vh;
+}

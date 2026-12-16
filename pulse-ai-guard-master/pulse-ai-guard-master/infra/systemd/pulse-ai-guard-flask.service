@@ -1,0 +1,33 @@
+# Pulse AI Guard Flask API — systemd unit template.
+#
+# Prefer the config-driven install:
+#   ./scripts/install_flask_service.sh
+#   sudo systemctl enable --now pulse-ai-guard-flask
+#
+# All configuration lives in /home/mradul/nclarity/pulse-ai-guard/.env
+# (see .env.example for the full list of supported keys). Console logging is
+# disabled in the app; use `tail -f logs/app.log` to inspect logs.
+
+[Unit]
+Description=Pulse AI Guard Flask API
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=mradul
+Group=mradul
+WorkingDirectory=/home/mradul/nclarity/pulse-ai-guard
+EnvironmentFile=-/home/mradul/nclarity/pulse-ai-guard/.env
+ExecStart=/data/mradul/venv/bin/gunicorn -c gunicorn.conf.py src.app:app
+Restart=on-failure
+RestartSec=10
+# Above gunicorn's own graceful_timeout (see gunicorn.conf.py) so systemd
+# doesn't SIGKILL the process while gunicorn is still draining workers.
+TimeoutStopSec=45
+StandardOutput=journal
+StandardError=journal
+SyslogIdentifier=pulse-ai-guard-flask
+
+[Install]
+WantedBy=multi-user.target

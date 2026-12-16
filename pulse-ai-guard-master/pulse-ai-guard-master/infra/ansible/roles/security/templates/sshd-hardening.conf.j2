@@ -1,0 +1,13 @@
+# Managed by Ansible — do not edit manually
+# Aligns with terraform cloud-init; updated after app users are provisioned.
+
+Port {{ ansible_port }}
+PermitRootLogin no
+PasswordAuthentication no
+PubkeyAuthentication yes
+AuthorizedKeysFile .ssh/authorized_keys
+X11Forwarding no
+MaxAuthTries {{ ssh_max_auth_tries }}
+LoginGraceTime {{ ssh_login_grace_time }}
+AllowUsers {{ ssh_allowed_users | join(' ') }}
+PermitEmptyPasswords no

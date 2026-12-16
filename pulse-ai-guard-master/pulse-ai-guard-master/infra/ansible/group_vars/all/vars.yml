@@ -1,0 +1,82 @@
+---
+# ─────────────────────────────────────────────────────────────
+# Connection
+# ─────────────────────────────────────────────────────────────
+ansible_port: 21001                # must match ssh_port in terraform.tfvars
+
+# ─────────────────────────────────────────────────────────────
+# Common (packages, timezone, UFW)
+# ─────────────────────────────────────────────────────────────
+system_timezone: UTC
+common_packages:
+  - curl
+  - wget
+  - git
+  - unzip
+  - rsync
+  - cron
+  - ufw
+  - software-properties-common
+  - python3-pip
+
+# ─────────────────────────────────────────────────────────────
+# SSH hardening (security role)
+# Bootstrap admin + all app_users may SSH via key only.
+# ─────────────────────────────────────────────────────────────
+ssh_admin_user: yash               # must match admin_username in terraform.tfvars
+ssh_allowed_users: "{{ [ssh_admin_user] + (app_users | map(attribute='name') | list) | unique }}"
+ssh_max_auth_tries: 3
+ssh_login_grace_time: 30
+
+# ─────────────────────────────────────────────────────────────
+# Fail2ban (security role)
+# ─────────────────────────────────────────────────────────────
+fail2ban_bantime: 86400            # Ban for 24 hours
+fail2ban_findtime: 600             # Count failures over 10 minutes
+fail2ban_maxretry: 3
+fail2ban_email: ""                   # Alert email; leave empty to disable
+fail2ban_ssh_maxretry: 2           # Stricter for SSH
+fail2ban_ssh_bantime: 604800       # Ban SSH attackers for 7 days
+
+# ─────────────────────────────────────────────────────────────
+# Data disk root (matches terraform `data_disk_mount_path`)
+# ─────────────────────────────────────────────────────────────
+data_root: /data
+
+# ─────────────────────────────────────────────────────────────
+# Application users
+# Passwords come from vault.yml (encrypt with ansible-vault)
+# `sudo: true` adds the user to the sudo group.
+# ─────────────────────────────────────────────────────────────
+app_users:
+  - name: mradul
+    sudo: true
+  - name: prakhar
+    sudo: false
+  - name: ayushi
+    sudo: false
+  - name: staging
+    sudo: false
+
+ssh_key_bits: 4096
+
+# ─────────────────────────────────────────────────────────────
+# Application repository (cloned by playbooks/app_setup.yml)
+# ─────────────────────────────────────────────────────────────
+app_git_repo: "git@github.com:nClarityAI/pulse-ai-guard.git"
+app_git_branch: master
+
+# ─────────────────────────────────────────────────────────────
+# PostgreSQL
+# ─────────────────────────────────────────────────────────────
+postgresql_port: 7060
+postgresql_data_dir: "{{ data_root }}/postgresql"
+postgresql_listen_addresses: "localhost"
+
+# ─────────────────────────────────────────────────────────────
+# MySQL
+# Hosted on /data because the OS disk is small/transient.
+# ─────────────────────────────────────────────────────────────
+mysql_port: 3306
+mysql_data_dir: "{{ data_root }}/mysql"
+mysql_bind_address: "127.0.0.1"

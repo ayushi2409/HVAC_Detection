@@ -1,0 +1,53 @@
+# On a merged PR that touched a propagated hub feature (specs/hub-**), dispatch a
+# feature-progress event to the hub for roll-up (design D6). Dumb caller, smart
+# hub: it only computes which hub features the PR touched, then dispatches.
+#
+# Distributed from: nClarityAI/nclarity-specs/.github/caller-workflows/feature-progress.yml
+name: feature-progress
+
+on:
+  pull_request:
+    types: [closed]
+    paths:
+      - "specs/hub-**"
+
+jobs:
+  dispatch:
+    if: ${{ github.event.pull_request.merged == true }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0 # v7.0.0
+        with:
+          fetch-depth: 0
+
+      - name: Compute touched hub features
+        id: feat
+        run: |
+          base="${{ github.event.pull_request.base.sha }}"
+          head="${{ github.event.pull_request.merge_commit_sha || github.event.pull_request.head.sha }}"
+          feats=$(git diff --name-only "$base" "$head" \
+            | sed -n 's#^specs/\(hub-[^/]*\)/.*#\1#p' | sort -u | jq -R . | jq -s -c .)
+          echo "features=$feats" >> "$GITHUB_OUTPUT"
+
+      - name: Mint hub dispatch token
+        id: token
+        if: steps.feat.outputs.features != '[]'
+        uses: actions/create-github-app-token@bcd2ba49218906704ab6c1aa796996da409d3eb1 # v3.2.0
+        with:
+          app-id: ${{ secrets.SPECS_PROPAGATOR_APP_ID }}
+          private-key: ${{ secrets.SPECS_PROPAGATOR_PRIVATE_KEY }}
+          owner: nClarityAI
+          repositories: nclarity-specs
+          permission-contents: write
+
+      - name: Dispatch feature-progress to hub
+        if: steps.feat.outputs.features != '[]'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: |
+          jq -nc \
+            --arg repo "${{ github.repository }}" \
+            --argjson pr ${{ github.event.pull_request.number }} \
+            --argjson features '${{ steps.feat.outputs.features }}' \
+            '{event_type:"feature-progress", client_payload:{repo:$repo, pr_number:$pr, features:$features}}' \
+            | gh api repos/nClarityAI/nclarity-specs/dispatches --input -

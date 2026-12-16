@@ -1,0 +1,45 @@
+{
+  "name": "web-monorepo",
+  "version": "1.0.0",
+  "description": "nClarity Web Monorepo",
+  "scripts": {
+    "build": "pnpm run --stream --recursive build",
+    "dev": "pnpm gateway:up; pnpm run --parallel dev",
+    "gateway:up": "docker compose up -d || echo '[gateway:up] docker unavailable — start the dashboard-gateway manually if you need the proxy'",
+    "lint": "pnpm format:check && eslint \"**/*.ts*\"",
+    "format:fix": "prettier --write \"**/*.{ts,tsx,md}\"",
+    "format:check": "prettier --loglevel warn --check \"**/*.{ts,tsx,md}\""
+  },
+  "devDependencies": {
+    "@commitlint/cli": "17.4.2",
+    "@commitlint/config-conventional": "17.4.2",
+    "@commitlint/format": "17.4.0",
+    "@ianvs/prettier-plugin-sort-imports": "3.7.2",
+    "@tanstack/eslint-plugin-query": "5.28.6",
+    "@typescript-eslint/eslint-plugin": "6.20.0",
+    "@typescript-eslint/parser": "6.20.0",
+    "env-linter": "1.0.0",
+    "eslint": "8.49.0",
+    "eslint-config-prettier": "8.5.0",
+    "eslint-config-turbo": "latest",
+    "eslint-import-resolver-typescript": "3.6.1",
+    "eslint-plugin-import": "npm:eslint-plugin-i@2.29.1",
+    "eslint-plugin-jsx-a11y": "6.7.1",
+    "eslint-plugin-prettier": "4.2.1",
+    "eslint-plugin-react": "7.33.2",
+    "eslint-plugin-react-hooks": "4.6.0",
+    "eslint-plugin-react-refresh": "0.4.5",
+    "eslint-plugin-security": "1.5.0",
+    "eslint-plugin-simple-import-sort": "10.0.0",
+    "husky": "8.0.3",
+    "prettier": "2.8.8",
+    "prettier-plugin-tailwindcss": "0.3.0",
+    "typescript": "5.3.3"
+  },
+  "engines": {
+    "node": ">=20.0.0"
+  },
+  "packageManager": "pnpm@9.12.1",
+  "repository": "git+https://github.com/nClarityAI/web-monorepo.git",
+  "private": true
+}

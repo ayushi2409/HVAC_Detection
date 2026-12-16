@@ -1,0 +1,3 @@
+---
+# Repo and paths are defined in group_vars/all/vars.yml (`app_git_repo`,
+# `app_git_branch`, `app_users`, `data_root`).

@@ -1,0 +1,17 @@
+name: "Auto Assign PR"
+
+on:
+  pull_request:
+    types: [opened, reopened]
+
+permissions:
+  pull-requests: write
+
+jobs:
+  auto-assign:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Auto Assign PR
+        uses: toshimaru/auto-author-assign@v2.1.0
+        with:
+          repo-token: ${{ secrets.GITHUB_TOKEN }}

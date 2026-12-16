@@ -1,0 +1,69 @@
+---
+- name: Install Python venv package
+  ansible.builtin.apt:
+    name:
+      - python3-venv
+      - git
+    state: present
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Ensure nclarity directory exists for each user
+  ansible.builtin.file:
+    path: "/home/{{ item.name }}/nclarity"
+    state: directory
+    owner: "{{ item.name }}"
+    group: "{{ item.name }}"
+    mode: '0755'
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Trust github.com host key for each user
+  ansible.builtin.known_hosts:
+    name: github.com
+    key: "{{ lookup('pipe', 'ssh-keyscan -t rsa,ecdsa,ed25519 github.com 2>/dev/null') }}"
+    path: "/home/{{ item.name }}/.ssh/known_hosts"
+    state: present
+  become: yes
+  become_user: "{{ item.name }}"
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Clone pulse-ai-guard for each user
+  ansible.builtin.git:
+    repo: "{{ app_git_repo }}"
+    dest: "/home/{{ item.name }}/nclarity/pulse-ai-guard"
+    version: "{{ app_git_branch }}"
+    key_file: "/home/{{ item.name }}/.ssh/id_rsa"
+    accept_hostkey: false
+    update: yes
+  become: yes
+  become_user: "{{ item.name }}"
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Create Python virtualenv on data disk for each user
+  ansible.builtin.command:
+    cmd: python3 -m venv "{{ data_root }}/{{ item.name }}/venv"
+    creates: "{{ data_root }}/{{ item.name }}/venv/bin/python"
+  become: yes
+  become_user: "{{ item.name }}"
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"
+
+- name: Install project dependencies in each user's venv
+  ansible.builtin.pip:
+    name: "/home/{{ item.name }}/nclarity/pulse-ai-guard"
+    virtualenv: "{{ data_root }}/{{ item.name }}/venv"
+    virtualenv_command: python3 -m venv
+    editable: true
+    state: present
+  become: yes
+  become_user: "{{ item.name }}"
+  loop: "{{ app_users }}"
+  loop_control:
+    label: "{{ item.name }}"

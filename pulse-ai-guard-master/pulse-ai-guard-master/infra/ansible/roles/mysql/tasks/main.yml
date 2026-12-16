@@ -1,0 +1,104 @@
+---
+- name: Install MySQL packages
+  ansible.builtin.apt:
+    name:
+      - mysql-server
+      - python3-pymysql
+      - rsync
+      - acl
+    state: present
+    update_cache: yes
+    cache_valid_time: 3600
+
+- name: Ensure {{ mysql_data_dir }} parent exists
+  ansible.builtin.file:
+    path: "{{ mysql_data_dir }}"
+    state: directory
+    owner: mysql
+    group: mysql
+    mode: '0750'
+
+- name: Check if MySQL data already lives on {{ mysql_data_dir }}
+  ansible.builtin.stat:
+    path: "{{ mysql_data_dir }}/mysql"
+  register: mysql_data_present
+
+# ── First-time relocation: copy the default datadir (created by apt on the OS
+# disk) onto the /data mount. Preserves the bootstrap system tables.
+- name: Stop MySQL before relocating datadir
+  ansible.builtin.service:
+    name: mysql
+    state: stopped
+  when: not mysql_data_present.stat.exists
+
+- name: Copy MySQL data to {{ mysql_data_dir }}
+  ansible.builtin.command: rsync -aXS /var/lib/mysql/ {{ mysql_data_dir }}/
+  when: not mysql_data_present.stat.exists
+  changed_when: true
+
+- name: Fix ownership on relocated MySQL datadir
+  ansible.builtin.file:
+    path: "{{ mysql_data_dir }}"
+    state: directory
+    owner: mysql
+    group: mysql
+    recurse: yes
+  when: not mysql_data_present.stat.exists
+
+- name: Set datadir in mysqld.cnf
+  ansible.builtin.lineinfile:
+    path: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: '^\s*#?\s*datadir\s*='
+    line: "datadir = {{ mysql_data_dir }}"
+    insertafter: '^\[mysqld\]'
+  notify: restart mysql
+
+- name: Set port in mysqld.cnf
+  ansible.builtin.lineinfile:
+    path: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: '^\s*#?\s*port\s*='
+    line: "port = {{ mysql_port }}"
+    insertafter: '^\[mysqld\]'
+  notify: restart mysql
+
+- name: Set bind-address in mysqld.cnf
+  ansible.builtin.lineinfile:
+    path: /etc/mysql/mysql.conf.d/mysqld.cnf
+    regexp: '^\s*#?\s*bind-address\s*='
+    line: "bind-address = {{ mysql_bind_address }}"
+    insertafter: '^\[mysqld\]'
+  notify: restart mysql
+
+# AppArmor on Ubuntu confines mysqld to /var/lib/mysql; alias the new datadir.
+- name: Allow MySQL to read new datadir under AppArmor
+  ansible.builtin.blockinfile:
+    path: /etc/apparmor.d/tunables/alias
+    create: yes
+    block: |
+      alias /var/lib/mysql/ -> {{ mysql_data_dir }}/,
+    marker: "# {mark} ANSIBLE MANAGED — mysql datadir alias"
+  notify:
+    - reload apparmor
+    - restart mysql
+
+- name: Flush handlers so MySQL restarts before we query it
+  ansible.builtin.meta: flush_handlers
+
+- name: Ensure MySQL is started and enabled
+  ansible.builtin.service:
+    name: mysql
+    state: started
+    enabled: yes
+
+- name: Set MySQL root password (only if mysql_root_password is non-empty)
+  community.mysql.mysql_user:
+    name: root
+    host_all: yes
+    password: "{{ mysql_root_password }}"
+    plugin: mysql_native_password
+    login_unix_socket: /var/run/mysqld/mysqld.sock
+    state: present
+  no_log: true
+  when:
+    - mysql_root_password is defined
+    - mysql_root_password | length > 0

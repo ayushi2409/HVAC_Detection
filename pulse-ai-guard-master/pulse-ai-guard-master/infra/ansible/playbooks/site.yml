@@ -1,0 +1,29 @@
+---
+# Provision application users and database servers (phase 1).
+#
+# After every user adds their VM public key to GitHub, run phase 2:
+#   ansible-playbook -i inventory playbooks/app_setup.yml
+#
+# Usage:
+#   ansible-playbook -i inventory playbooks/site.yml --ask-vault-pass
+#
+# Single role:
+#   ansible-playbook -i inventory playbooks/site.yml --tags common
+#   ansible-playbook -i inventory playbooks/site.yml --tags security
+#   ansible-playbook -i inventory playbooks/site.yml --tags users
+#   ansible-playbook -i inventory playbooks/site.yml --tags postgresql
+#   ansible-playbook -i inventory playbooks/site.yml --tags mysql
+
+- name: Configure VM (base + security + users + databases)
+  hosts: web
+  become: yes
+
+  vars_files:
+    - ../group_vars/all/vault.yml
+
+  roles:
+    - { role: common,     tags: ['common'] }
+    - { role: users,      tags: ['users'] }
+    - { role: security,   tags: ['security'] }
+    - { role: postgresql, tags: ['postgresql', 'db'] }
+    - { role: mysql,      tags: ['mysql', 'db'] }

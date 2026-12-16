@@ -1,0 +1,86 @@
+---
+# ── SSH Hardening ─────────────────────────────────────────────────────────────
+# Uses sshd_config.d drop-in (same path as terraform cloud-init) so AllowUsers
+# can be expanded to all provisioned app users after the users role runs.
+
+- name: Deploy SSH hardening drop-in config
+  ansible.builtin.template:
+    src: sshd-hardening.conf.j2
+    dest: /etc/ssh/sshd_config.d/99-hardening.conf
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart ssh
+
+- name: Validate SSH config before restarting
+  ansible.builtin.command: sshd -t
+  changed_when: false
+
+- name: Lock down bootstrap admin .ssh directory
+  ansible.builtin.file:
+    path: "/home/{{ ssh_admin_user }}/.ssh"
+    state: directory
+    owner: "{{ ssh_admin_user }}"
+    group: "{{ ssh_admin_user }}"
+    mode: '0700'
+
+- name: Lock down bootstrap admin authorized_keys
+  ansible.builtin.file:
+    path: "/home/{{ ssh_admin_user }}/.ssh/authorized_keys"
+    owner: "{{ ssh_admin_user }}"
+    group: "{{ ssh_admin_user }}"
+    mode: '0600'
+  ignore_errors: true
+
+# ── Fail2ban ──────────────────────────────────────────────────────────────────
+
+- name: Install fail2ban
+  ansible.builtin.apt:
+    name: fail2ban
+    state: present
+    update_cache: yes
+
+- name: Deploy fail2ban jail config
+  ansible.builtin.template:
+    src: jail.local.j2
+    dest: /etc/fail2ban/jail.local
+    owner: root
+    group: root
+    mode: '0644'
+  notify: restart fail2ban
+
+- name: Ensure fail2ban is enabled and started
+  ansible.builtin.systemd:
+    name: fail2ban
+    enabled: yes
+    state: started
+
+# ── Kernel Hardening ──────────────────────────────────────────────────────────
+
+- name: Disable IP forwarding
+  ansible.posix.sysctl:
+    name: net.ipv4.ip_forward
+    value: '0'
+    state: present
+    reload: yes
+
+- name: Ignore ICMP redirects
+  ansible.posix.sysctl:
+    name: net.ipv4.conf.all.accept_redirects
+    value: '0'
+    state: present
+    reload: yes
+
+- name: Enable SYN flood protection
+  ansible.posix.sysctl:
+    name: net.ipv4.tcp_syncookies
+    value: '1'
+    state: present
+    reload: yes
+
+- name: Ignore ping broadcasts
+  ansible.posix.sysctl:
+    name: net.ipv4.icmp_echo_ignore_broadcasts
+    value: '1'
+    state: present
+    reload: yes

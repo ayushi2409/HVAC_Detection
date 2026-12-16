@@ -1,0 +1,17 @@
+# Calls the nclarity-specs hub's reusable spec-pr-guard on PRs that touch a
+# propagated hub feature (specs/hub-**). Deterministic, BLOCKING pre-merge check.
+# `secrets: inherit` forwards the org SPECS_PROPAGATOR_* App credentials.
+#
+# Distributed from: nClarityAI/nclarity-specs/.github/caller-workflows/spec-pr-guard.yml
+# TODO(governance §5 supply-chain): pin @main to a hub release SHA in production.
+name: spec-pr-guard
+
+on:
+  pull_request:
+    paths:
+      - "specs/hub-**"
+
+jobs:
+  guard:
+    uses: nClarityAI/nclarity-specs/.github/workflows/spec-pr-guard.yml@main
+    secrets: inherit

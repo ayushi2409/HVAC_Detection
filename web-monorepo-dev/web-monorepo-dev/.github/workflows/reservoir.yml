@@ -1,0 +1,56 @@
+# Reservoir Code Review — Caller Workflow
+#
+# INSTALLATION: Copy this file into each source repository at:
+#   .github/workflows/reservoir-review.yml
+#
+# PREREQUISITES:
+#   1. The nclarity-reservoir-bot GitHub App must be installed on the source repo
+#   2. The following secrets must be available (org-level or repo-level):
+#      - RESERVOIR_APP_ID        — GitHub App ID for nclarity-reservoir-bot
+#      - RESERVOIR_APP_PRIVATE_KEY — GitHub App private key
+#
+# WHAT IT DOES:
+#   On every PR open, push, or ready_for_review event, dispatches a
+#   `reservoir-review` event to nClarityAI/reservoir. The Reservoir repo's
+#   code-review.yml workflow picks it up and runs an institutional-context
+#   code review, posting inline comments back on the PR.
+#
+# TARGET REPOS:
+#   - nClarityAI/web-monorepo
+#   - nClarityAI/backend
+#   - nClarityAI/pulse-firmware-2.0
+#   - nClarityAI/pulse-data-models
+
+name: Reservoir Review
+
+on:
+  pull_request:
+    types: [opened, ready_for_review]
+
+jobs:
+  dispatch:
+    if: github.event.pull_request.draft == false
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+
+    steps:
+      - name: Generate App Token
+        id: app-token
+        uses: actions/create-github-app-token@v1
+        with:
+          app-id: ${{ secrets.RESERVOIR_APP_ID }}
+          private-key: ${{ secrets.RESERVOIR_APP_PRIVATE_KEY }}
+          owner: nClarityAI
+          repositories: reservoir
+
+      - name: Dispatch Reservoir Review
+        env:
+          APP_TOKEN: ${{ steps.app-token.outputs.token }}
+        run: |
+          curl -sf -X POST \
+            -H "Authorization: token $APP_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/nClarityAI/reservoir/dispatches" \
+            -d "{\"event_type\":\"reservoir-review\",\"client_payload\":{\"repo\":\"${{ github.repository }}\",\"pr_number\":${{ github.event.pull_request.number }}}}"
+
+          echo "Dispatched reservoir-review for ${{ github.repository }}#${{ github.event.pull_request.number }}"

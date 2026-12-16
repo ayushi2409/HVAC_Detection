@@ -1,0 +1,164 @@
+name: Playwright Tests
+
+# Three triggers, routed by TARGET_BRANCH below (checked at runtime by the
+# `dashboard-config` job, since Actions resolves triggers before it can
+# branch on a workflow-level env var):
+#   - TARGET_BRANCH set: pull_request (open/push) runs tests immediately for
+#     PRs targeting that branch, no review required; direct pushes to that
+#     branch also run tests immediately.
+#   - TARGET_BRANCH empty (any branch allowed): pull_request_review (approved)
+#     runs tests once a review is approved — merging is not required. (push
+#     is ignored in this mode — there's no review to gate on.)
+on:
+  pull_request:
+    types: [opened, synchronize, reopened]
+  pull_request_review:
+    types: [submitted]
+  push:
+    branches: [automated_test]
+
+env:
+  TARGET_BRANCH: automated_test
+  NODE_VERSION: 24
+
+jobs:
+  dashboard-config:
+    runs-on: ubuntu-latest
+    outputs:
+      should-run: ${{ steps.branch-check.outputs.should-run }}
+    steps:
+      - name: Check whether this event should run tests
+        id: branch-check
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          REVIEW_STATE: ${{ github.event.review.state }}
+          PR_BASE_REF: ${{ github.event.pull_request.base.ref }}
+          PUSH_REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [ -n "$TARGET_BRANCH" ]; then
+            # Specific branch configured: run on PR open/push against that
+            # branch, or a direct push to that branch. Reviews are ignored in
+            # this mode.
+            if [ "$EVENT_NAME" = "pull_request" ] && [ "$TARGET_BRANCH" = "$PR_BASE_REF" ]; then
+              echo "should-run=true" >> "$GITHUB_OUTPUT"
+            elif [ "$EVENT_NAME" = "push" ] && [ "$TARGET_BRANCH" = "$PUSH_REF_NAME" ]; then
+              echo "should-run=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "should-run=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Skipping Playwright run — event '$EVENT_NAME' with base '$PR_BASE_REF' does not match configured TARGET_BRANCH ('$TARGET_BRANCH')."
+            fi
+          else
+            # No branch configured (any branch allowed): require an approved
+            # review instead of running on every open/push.
+            if [ "$EVENT_NAME" = "pull_request_review" ] && [ "$REVIEW_STATE" = "approved" ]; then
+              echo "should-run=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "should-run=false" >> "$GITHUB_OUTPUT"
+              echo "::notice::Skipping Playwright run — no TARGET_BRANCH configured, waiting for an approved review (event: '$EVENT_NAME')."
+            fi
+          fi
+
+  dashboard-test:
+    needs: dashboard-config
+    if: needs.dashboard-config.outputs.should-run == 'true'
+    timeout-minutes: 30
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shardIndex: [1, 2]
+        shardTotal: [2]
+    env:
+      BASE_URL: ${{ secrets.BASE_URL }}
+      USERNAME: ${{ secrets.TEST_USERNAME }}
+      PASSWORD: ${{ secrets.TEST_PASSWORD }}
+      PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: pnpm/action-setup@v6
+        name: Install pnpm
+        with:
+          run_install: false
+
+      - name: Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Cache Playwright browsers
+        id: playwright-cache
+        uses: actions/cache@v6
+        with:
+          path: ~/.cache/ms-playwright
+          key: ${{ runner.os }}-playwright-dashboard-${{ hashFiles('pnpm-lock.yaml') }}
+
+      - name: Install Playwright browsers
+        if: steps.playwright-cache.outputs.cache-hit != 'true'
+        working-directory: apps/dashboard
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Install Playwright system dependencies only
+        if: steps.playwright-cache.outputs.cache-hit == 'true'
+        working-directory: apps/dashboard
+        run: pnpm exec playwright install-deps chromium
+
+      - name: Run Playwright tests
+        working-directory: apps/dashboard
+        run: pnpm exec playwright test --config=playwright/playwright.config.ts --shard=${{ matrix.shardIndex }}/${{ matrix.shardTotal }}
+
+      - name: Upload blob report
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-blob-report-${{ matrix.shardIndex }}
+          path: apps/dashboard/blob-report/
+          retention-days: 14
+
+  dashboard-merge-reports:
+    needs: [dashboard-config, dashboard-test]
+    if: ${{ !cancelled() && needs.dashboard-config.outputs.should-run == 'true' }}
+    runs-on: ubuntu-latest
+    env:
+      PAT_TOKEN: ${{ secrets.PAT_TOKEN }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+
+      - uses: pnpm/action-setup@v6
+        name: Install pnpm
+        with:
+          run_install: false
+
+      - name: Setup node
+        uses: actions/setup-node@v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: pnpm
+          cache-dependency-path: pnpm-lock.yaml
+
+      - run: pnpm install --frozen-lockfile
+
+      - name: Download blob reports
+        uses: actions/download-artifact@v8
+        with:
+          path: apps/dashboard/all-blob-reports
+          pattern: dashboard-blob-report-*
+          merge-multiple: true
+
+      - name: Merge into HTML report
+        working-directory: apps/dashboard
+        run: pnpm exec playwright merge-reports --config=playwright/playwright.config.ts --reporter html ./all-blob-reports
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dashboard-playwright-report
+          path: apps/dashboard/playwright-report/
+          retention-days: 14

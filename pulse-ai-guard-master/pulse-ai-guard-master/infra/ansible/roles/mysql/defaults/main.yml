@@ -1,0 +1,5 @@
+---
+# Variables live in group_vars/all/vars.yml:
+#   mysql_port, mysql_data_dir, mysql_bind_address
+# Optional vault var:
+#   mysql_root_password (leave empty to keep auth_socket auth for root)

@@ -1,0 +1,45 @@
+[project]
+name = "pulse-ai-guard"
+version = "0.1.0"
+requires-python = ">=3.11"
+dependencies = [
+    "joblib==1.5.3",
+    "numpy==2.4.2",
+    "nvidia-nccl-cu12==2.29.3",
+    "pandas==3.0.1",
+    "psycopg2-binary==2.9.11",
+    "python-dateutil==2.9.0.post0",
+    "scikit-learn==1.8.0",
+    "scipy==1.17.0",
+    "six==1.17.0",
+    "threadpoolctl==3.6.0",
+    "xgboost==3.2.0",
+    "matplotlib>=3.8",
+    "pyarrow>=15.0",
+    "openai>=1.40",
+    "anthropic>=0.40",
+    "google-genai>=1.0",
+    "python-dotenv>=1.0",
+    "Flask>=3.0,<4",
+    "flask-caching>=2.3",
+    "flask-cors>=4.0",
+    "gunicorn>=23.0",
+    "shap>=0.46",
+    "pytz>=2024.1",
+    "timezonefinder>=6.5",
+    "geopy>=2.4",
+    "mysql-connector-python>=9.0",
+    "influxdb-client>=1.40",
+    "sqlalchemy>=2.0",
+    "openpyxl>=3.1",
+]
+
+[tool.black]
+line-length = 100
+target-version = ['py311']
+include = '\.pyi?$'
+
+[tool.ruff]
+# This mimics the "fix on save" behavior of ESLint
+select = ["I", "E", "W", "F"]
+ignore = []

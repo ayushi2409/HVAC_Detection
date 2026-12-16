@@ -1,0 +1,8 @@
+# Fill in the VM IP after terraform apply.
+# ansible_port is read from group_vars/all/vars.yml automatically.
+
+[web]
+vm ansible_host=VM_IP ansible_user=yash ansible_ssh_private_key_file=~/.ssh/id_rsa
+
+[all:vars]
+ansible_python_interpreter=/usr/bin/python3

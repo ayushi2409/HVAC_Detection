@@ -1,0 +1,350 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pulse AI Guard — Fault Accuracy Dashboard</title>
+<style>
+/* ── Reset ─────────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+       background: #f0f2f5; color: #1a1a2e; min-height: 100vh; }
+
+/* ── Hero Header ───────────────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 60%, #0f3460 100%);
+  color: white; padding: 22px 36px;
+  display: flex; align-items: center; justify-content: space-between;
+  box-shadow: 0 2px 12px rgba(0,0,0,.25);
+}
+.hero-left h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -.01em; }
+.hero-left p  { font-size: 0.78rem; color: #8892b0; margin-top: 3px; }
+.hero-right   { display: flex; align-items: center; gap: 14px; }
+.status-badge {
+  background: rgba(21,128,61,.25); color: #4ade80;
+  border: 1px solid rgba(74,222,128,.3);
+  padding: 4px 12px; border-radius: 999px; font-size: 0.72rem; font-weight: 700;
+  letter-spacing: .04em;
+}
+.hero-ts { font-size: 0.75rem; color: #8892b0; }
+
+/* ── Env Toggle ────────────────────────────────────────────────────── */
+.env-toggle {
+  display: inline-flex; background: rgba(255,255,255,.08);
+  border: 1px solid rgba(255,255,255,.15); border-radius: 999px; padding: 3px;
+}
+.env-btn {
+  border: none; background: transparent; color: #8892b0;
+  font-size: 0.78rem; font-weight: 700; padding: 6px 16px; border-radius: 999px;
+  cursor: pointer; transition: background .15s, color .15s;
+}
+.env-btn:hover { color: #cfd6ea; }
+.env-btn-active { background: #4f8ef7; color: white; }
+.env-btn-active:hover { color: white; }
+.env-btn[data-env-value="production"].env-btn-active { background: #dc2626; }
+
+/* ── Layout ────────────────────────────────────────────────────────── */
+.container { max-width: 1440px; margin: 0 auto; padding: 28px 32px; }
+
+/* ── Back link ─────────────────────────────────────────────────────── */
+.back-link {
+  display: inline-flex; align-items: center; gap: 6px;
+  font-size: 0.82rem; font-weight: 600; color: #4f8ef7;
+  text-decoration: none; margin-bottom: 16px;
+  transition: color .15s;
+}
+.back-link:hover { color: #2563eb; }
+
+/* ── Search ────────────────────────────────────────────────────────── */
+.search-wrap { margin-bottom: 28px; }
+.search-form { background: white; border-radius: 12px;
+               box-shadow: 0 1px 6px rgba(0,0,0,.08); padding: 18px 22px; }
+.search-inner {
+  display: flex; align-items: center; gap: 0;
+  border: 1.5px solid #d0d5e0; border-radius: 8px; overflow: hidden;
+  transition: border-color .2s, box-shadow .2s;
+  background: #f7f9fc;
+}
+.search-inner:focus-within { border-color: #4f8ef7; box-shadow: 0 0 0 3px rgba(79,142,247,.12); }
+.search-icon { width: 18px; height: 18px; margin: 0 10px 0 14px; flex-shrink: 0; }
+.search-input {
+  flex: 1; border: none; background: transparent; padding: 10px 4px;
+  font-size: 0.9rem; color: #1a1a2e; outline: none;
+}
+.search-input::placeholder { color: #9ca3af; }
+.search-spinner {
+  display: none; width: 16px; height: 16px; margin: 0 8px;
+  border: 2px solid #e0e4ef; border-top-color: #4f8ef7;
+  border-radius: 50%; animation: spin .7s linear infinite; flex-shrink: 0;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.search-btn {
+  padding: 10px 22px; background: #4f8ef7; color: white; border: none;
+  font-size: 0.87rem; font-weight: 700; cursor: pointer;
+  transition: background .15s; white-space: nowrap; flex-shrink: 0;
+}
+.search-btn:hover { background: #2563eb; }
+.clear-btn {
+  padding: 10px 16px; background: #f0f2f5; color: #555;
+  border-left: 1px solid #d0d5e0; font-size: 0.82rem; font-weight: 600;
+  text-decoration: none; white-space: nowrap; flex-shrink: 0;
+  transition: background .15s;
+}
+.clear-btn:hover { background: #e0e4ef; }
+.filter-toggle-btn {
+  padding: 9px 14px; background: #f0f2f5; color: #444;
+  border: none; border-left: 1px solid #d0d5e0;
+  font-size: 0.84rem; font-weight: 600; cursor: pointer;
+  white-space: nowrap; flex-shrink: 0; transition: background .15s, color .15s;
+}
+.filter-toggle-btn:hover { background: #e0e4ef; }
+.filter-toggle-btn.filter-active { color: #4f8ef7; background: #eef3ff; }
+.filter-toggle-btn.filter-panel-open { background: #e0e4ef; }
+.date-panel {
+  display: flex; align-items: center; gap: 16px;
+  padding: 14px 4px 4px 4px; flex-wrap: wrap;
+}
+.date-label {
+  display: flex; align-items: center; gap: 8px;
+  font-size: 0.82rem; color: #555; font-weight: 600;
+  white-space: nowrap;
+}
+.date-input {
+  border: 1.5px solid #d0d5e0; border-radius: 6px;
+  background: #f7f9fc; font-size: 0.85rem;
+  color: #1a1a2e; outline: none; cursor: pointer;
+  padding: 7px 10px; min-width: 145px;
+  transition: border-color .2s;
+}
+.date-input:focus { border-color: #4f8ef7; }
+.date-chip {
+  margin-top: 10px; display: inline-flex; align-items: center; gap: 10px;
+  background: #eef3ff; border: 1px solid #c7d8fb;
+  border-radius: 999px; padding: 4px 14px;
+  font-size: 0.78rem; color: #2563eb; font-weight: 600;
+}
+.chip-clear {
+  color: #888; text-decoration: none; font-weight: 700; font-size: 0.8rem;
+}
+.chip-clear:hover { color: #e53e3e; }
+
+/* ── Banner ────────────────────────────────────────────────────────── */
+.banner { border-radius: 8px; padding: 10px 16px; margin-bottom: 24px;
+          font-size: 0.87rem; font-weight: 500; }
+.banner.success { background: #e6f9f0; color: #1a7a4a; border: 1px solid #b2e8cc; }
+.banner.warning { background: #fff8e1; color: #8a6000; border: 1px solid #ffe082; }
+
+/* ── KPI Grid ──────────────────────────────────────────────────────── */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 16px; margin-bottom: 28px;
+}
+.kpi-card {
+  background: white; border-radius: 12px; padding: 20px 18px;
+  box-shadow: 0 1px 5px rgba(0,0,0,.07); text-align: center;
+  transition: transform .2s, box-shadow .2s; cursor: default;
+  border-top: 3px solid transparent;
+}
+.kpi-card:hover { transform: translateY(-3px); box-shadow: 0 6px 18px rgba(0,0,0,.1); }
+.kpi-icon  { font-size: 1.4rem; margin-bottom: 8px; }
+.kpi-value { font-size: 1.9rem; font-weight: 800; line-height: 1; margin-bottom: 5px; }
+.kpi-label { font-size: 0.72rem; font-weight: 600; color: #888;
+             text-transform: uppercase; letter-spacing: .05em; }
+.kpi-devices  { border-top-color: #4f8ef7; } .kpi-devices  .kpi-value { color: #1a1a2e; }
+.kpi-total    { border-top-color: #6366f1; } .kpi-total    .kpi-value { color: #4338ca; }
+.kpi-reviewed { border-top-color: #0369a1; } .kpi-reviewed .kpi-value { color: #0369a1; }
+.kpi-correct  { border-top-color: #15803d; } .kpi-correct  .kpi-value { color: #15803d; }
+.kpi-fp       { border-top-color: #b91c1c; } .kpi-fp       .kpi-value { color: #b91c1c; }
+.kpi-pending  { border-top-color: #c2410c; } .kpi-pending  .kpi-value { color: #c2410c; }
+.kpi-accuracy { border-top-color: #7c3aed; } .kpi-accuracy .kpi-value { color: #7c3aed; }
+
+
+/* ── Section Header ────────────────────────────────────────────────── */
+.section-header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 14px; }
+.section-header h2 { font-size: 1rem; font-weight: 700; color: #1a1a2e; }
+.section-sub { font-size: 0.78rem; color: #9ca3af; }
+
+/* ── Table ─────────────────────────────────────────────────────────── */
+.table-wrap { background: white; border-radius: 12px;
+              box-shadow: 0 1px 5px rgba(0,0,0,.07); overflow: hidden; margin-bottom: 28px; }
+.table-scroll-wrap { overflow-x: auto; }
+.faults-table { width: 100%; border-collapse: collapse; font-size: 0.87rem; min-width: 640px; }
+.faults-table thead th {
+  background: #1a1a2e; color: white; padding: 13px 16px;
+  text-align: left; font-weight: 600; font-size: 0.8rem; white-space: nowrap;
+  cursor: pointer; user-select: none; position: sticky; top: 0; z-index: 1;
+  transition: background .15s;
+}
+.faults-table thead th:hover { background: #2d2d50; }
+.sort-icon { opacity: .45; font-size: 0.7rem; margin-left: 4px; }
+.faults-table tbody tr { border-bottom: 1px solid #f0f2f5; transition: background .12s; }
+.faults-table tbody tr.clickable-row { cursor: pointer; }
+.faults-table tbody tr.clickable-row:hover { background: #f0f5ff; }
+.faults-table td { padding: 12px 16px; }
+
+/* ── Count badges ──────────────────────────────────────────────────── */
+.count { display: inline-block; font-weight: 700; font-size: 0.92rem;
+         min-width: 32px; text-align: center; }
+.count.total    { color: #4338ca; }
+.count.reviewed { color: #0369a1; }
+.count.correct  { color: #15803d; }
+.count.fp       { color: #b91c1c; }
+.count.pending  { color: #c2410c; }
+
+/* ── Accuracy badges ───────────────────────────────────────────────── */
+.acc-badge {
+  display: inline-block; padding: 3px 10px; border-radius: 999px;
+  font-size: 0.78rem; font-weight: 700; white-space: nowrap;
+}
+.acc-good { background: #dcfce7; color: #15803d; }
+.acc-warn { background: #fef9c3; color: #a16207; }
+.acc-bad  { background: #fee2e2; color: #b91c1c; }
+.acc-na   { background: #f3f4f6; color: #6b7280; }
+
+/* ── Device link ───────────────────────────────────────────────────── */
+.device-link { color: #2563eb; text-decoration: none; font-weight: 700; }
+.device-link:hover { text-decoration: underline; }
+
+/* ── Device hero ───────────────────────────────────────────────────── */
+.device-hero {
+  background: linear-gradient(135deg, #1a1a2e, #16213e);
+  color: white; border-radius: 12px; padding: 24px 28px; margin-bottom: 24px;
+  box-shadow: 0 2px 10px rgba(0,0,0,.15);
+}
+.device-hero-id { font-size: 1.25rem; font-weight: 800; }
+.device-hero-id span { color: #60a5fa; }
+.device-hero-sub { font-size: 0.8rem; color: #8892b0; margin-top: 4px; }
+
+/* ── Feedback ──────────────────────────────────────────────────────── */
+.feedback-wrap {
+  background: white; border-radius: 12px;
+  box-shadow: 0 1px 5px rgba(0,0,0,.07); padding: 22px 26px; margin-bottom: 28px;
+}
+.feedback-list { list-style: none; display: flex; flex-direction: column; gap: 16px; }
+.feedback-item {
+  border-left: 3px solid #e0e4ef; padding-left: 16px;
+  transition: border-color .2s;
+}
+.feedback-item:hover { border-left-color: #4f8ef7; }
+.feedback-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 5px; flex-wrap: wrap; }
+.feedback-date { font-size: 0.76rem; color: #9ca3af; font-weight: 500; }
+.feedback-text { font-size: 0.87rem; color: #374151; line-height: 1.6; }
+
+/* ── Badges ────────────────────────────────────────────────────────── */
+.badge { display: inline-block; padding: 2px 9px; border-radius: 999px;
+         font-size: 0.7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.badge-correct  { background: #dcfce7; color: #15803d; }
+.badge-fp       { background: #fee2e2; color: #b91c1c; }
+.badge-resolved { background: #f0fdf4; color: #166534; border: 1px solid #bbf7d0; }
+
+/* ── Empty states ──────────────────────────────────────────────────── */
+.empty-state { text-align: center; padding: 48px 24px; }
+.empty-icon  { font-size: 2.5rem; margin-bottom: 12px; }
+.empty-title { font-size: 1rem; font-weight: 700; color: #374151; margin-bottom: 6px; }
+.empty-sub   { font-size: 0.85rem; color: #9ca3af; }
+
+/* ── Device not found ──────────────────────────────────────────────── */
+.device-not-found {
+  background: white; border-radius: 12px;
+  box-shadow: 0 1px 5px rgba(0,0,0,.07); margin-bottom: 28px;
+}
+</style>
+</head>
+<body>
+
+<!-- Hero Header -->
+<div class="hero">
+  <div class="hero-left">
+    <h1>Pulse AI Guard Dashboard</h1>
+    <p>Monitor fault detection performance and technician feedback across all devices</p>
+  </div>
+  <div class="hero-right">
+    {{env_toggle}}
+    <span class="status-badge">● Active</span>
+    <span class="hero-ts" id="hero-ts"></span>
+  </div>
+</div>
+
+<div class="container" id="dashboard-body">
+
+  {{search_box}}
+
+  {{banner}}
+
+  {{kpi_cards}}
+
+  {{top10_section}}
+
+  {{device_section}}
+
+</div>
+
+<script>
+// ── Timestamp ──────────────────────────────────────────────────────────────────
+function updateTimestamp() {
+  const el = document.getElementById('hero-ts');
+  if (!el) return;
+  const now = new Date();
+  el.textContent = 'Updated ' + now.toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+}
+updateTimestamp();
+
+// ── Sortable table ─────────────────────────────────────────────────────────────
+function initSortableTable() {
+  const table = document.getElementById('top10-table');
+  if (!table) return;
+  const headers = table.querySelectorAll('thead th');
+  let lastCol = -1, ascending = true;
+  headers.forEach((th, col) => {
+    th.addEventListener('click', () => {
+      ascending = (col === lastCol) ? !ascending : true;
+      lastCol = col;
+      const tbody = table.querySelector('tbody');
+      const rows  = Array.from(tbody.querySelectorAll('tr'));
+      rows.sort((a, b) => {
+        const av = a.cells[col].textContent.trim();
+        const bv = b.cells[col].textContent.trim();
+        const an = parseFloat(av), bn = parseFloat(bv);
+        const cmp = (!isNaN(an) && !isNaN(bn)) ? an - bn : av.localeCompare(bv);
+        return ascending ? cmp : -cmp;
+      });
+      rows.forEach(r => tbody.appendChild(r));
+      headers.forEach(h => h.querySelector('.sort-icon').textContent = '↕');
+      th.querySelector('.sort-icon').textContent = ascending ? '↑' : '↓';
+    });
+  });
+}
+initSortableTable();
+
+// ── Environment toggle (staging / production), swapped without a page reload ───
+async function switchEnv(env) {
+  const params = new URLSearchParams(window.location.search);
+  params.set('env', env);
+
+  const container = document.getElementById('dashboard-body');
+  container.style.opacity = '0.5';
+  try {
+    const resp = await fetch('/accuracy-tab/device/fragment?' + params.toString());
+    if (!resp.ok) throw new Error('Request failed: ' + resp.status);
+    const html = await resp.text();
+    container.innerHTML = html;
+
+    document.querySelectorAll('.env-btn').forEach(btn => {
+      btn.classList.toggle('env-btn-active', btn.dataset.envValue === env);
+    });
+
+    const newUrl = window.location.pathname + '?' + params.toString();
+    window.history.replaceState({}, '', newUrl);
+
+    updateTimestamp();
+    initSortableTable();
+  } catch (err) {
+    console.error('Failed to switch environment', err);
+  } finally {
+    container.style.opacity = '1';
+  }
+}
+</script>
+</body>
+</html>

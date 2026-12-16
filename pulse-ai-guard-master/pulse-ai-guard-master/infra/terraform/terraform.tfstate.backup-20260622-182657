@@ -1,0 +1,423 @@
+{
+  "version": 4,
+  "terraform_version": "1.15.6",
+  "serial": 8,
+  "lineage": "1736278a-26db-8ba1-c838-7c8c676a7d11",
+  "outputs": {
+    "nsg_name": {
+      "value": "vm-imanifold-prod-nsg",
+      "type": "string"
+    },
+    "ssh_connect": {
+      "value": "ssh -p 21001 yash@172.173.116.43",
+      "type": "string"
+    },
+    "vm_public_ip": {
+      "value": "172.173.116.43",
+      "type": "string"
+    }
+  },
+  "resources": [
+    {
+      "mode": "data",
+      "type": "azurerm_resource_group",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod",
+            "location": "centralus",
+            "managed_by": "",
+            "name": "rg-clearresults-prod",
+            "tags": {
+              "Application": "iMaifold",
+              "Deploy": "Terraform",
+              "Environment": "Development",
+              "Owner": "Jarek Olechno"
+            },
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "mode": "data",
+      "type": "azurerm_subnet",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "address_prefix": "10.0.0.0/24",
+            "address_prefixes": [
+              "10.0.0.0/24"
+            ],
+            "default_outbound_access_enabled": true,
+            "enforce_private_link_endpoint_network_policies": true,
+            "enforce_private_link_service_network_policies": false,
+            "id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/virtualNetworks/clearresults-prod-vnet/subnets/clearresults-prod-subnet1",
+            "name": "clearresults-prod-subnet1",
+            "network_security_group_id": "",
+            "private_endpoint_network_policies": "Disabled",
+            "private_endpoint_network_policies_enabled": false,
+            "private_link_service_network_policies_enabled": true,
+            "resource_group_name": "rg-clearresults-prod",
+            "route_table_id": "",
+            "service_endpoints": [],
+            "timeouts": null,
+            "virtual_network_name": "clearresults-prod-vnet"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_linux_virtual_machine",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "additional_capabilities": [],
+            "admin_password": null,
+            "admin_ssh_key": [
+              {
+                "public_key": "ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAACAQC/55Y3WJtiC6/H3tdcUJtnH0oqe7NdRv+NsehUtDLCBB1lcd568vzG2o5H6305U/3ENbnImcKJuIzSqKU1yUkWL1GOjv+zRm20Uk/T1mB5xL8FUWO+xy78fbfOcQliVYeL2O1kfTy+yDA8+s0BlMAKA1ecdmEh34WARjifFmkFoZN3bT54ZjXR+s2YSVUPErn+sP9PcAE0Zj8MpSEQiFuKIKvUx7BT9b1ceFBa2Al5yezzbm77MnXy6xcdimxBLSHdZSlTi9tUNXI5gmOWG6szvzeKknwZ5b2weYx9sIYG1YpsKlX5CYlQ+T5gQGiMxdHhAEDqAD5NzyZffx05i4JqJ95ROWIRL3AA6JjRU+bBz+Vr6wnvzpvAnQ34BH515kHryoz778FbWD3De7oiZW5Nul+1esNS/bqUHGSfCxEzk1wXxh3wgrW7N8xLBuUn2WJYXtLQaSqOAB0Mxjgz0/dvT3dbSCWmeIUmWlSWgO6d1l4gxrWgiG1jclXQMBIJVzbsqYxRZqXpHn68DgwNNhiI7ZUmF4x3dvDnqQF4eBCnSV6Uc0nV81vGPz0OYuP+MUakHVyVNVZBd2UHSHbeEGcsbznT0KRKzOdPHyKHsuR9iloy6Eb/mNiYNB20/X/sWyHQuuyKZ0dYgXcZLEBfmOnhYJlQeD19VeqKchThR6fPGQ== your_email@example.com\n",
+                "username": "yash"
+              }
+            ],
+            "admin_username": "yash",
+            "allow_extension_operations": true,
+            "availability_set_id": "",
+            "boot_diagnostics": [],
+            "bypass_platform_safety_checks_on_user_schedule_enabled": false,
+            "capacity_reservation_group_id": "",
+            "computer_name": "vm-imanifold-prod",
+            "custom_data": "I2Nsb3VkLWNvbmZpZwojIFJ1bnMgb25jZSBvbiBmaXJzdCBWTSBib290IGJlZm9yZSBBbnNpYmxlIGNvbm5lY3RzLgojIEhhcmRlbnMgU1NIOiBjdXN0b20gcG9ydCwgbm8gcGFzc3dvcmQsIG5vIHJvb3QsIHB1YmtleSBvbmx5LgoKcGFja2FnZV91cGRhdGU6IHRydWUKcGFja2FnZV91cGdyYWRlOiB0cnVlCgpwYWNrYWdlczoKICAtIHVmdwoKd3JpdGVfZmlsZXM6CiAgLSBwYXRoOiAvZXRjL3NzaC9zc2hkX2NvbmZpZy5kLzk5LWhhcmRlbmluZy5jb25mCiAgICBjb250ZW50OiB8CiAgICAgIFBvcnQgMjEwMDEKICAgICAgUGVybWl0Um9vdExvZ2luIG5vCiAgICAgIFBhc3N3b3JkQXV0aGVudGljYXRpb24gbm8KICAgICAgUHVia2V5QXV0aGVudGljYXRpb24geWVzCiAgICAgIEF1dGhvcml6ZWRLZXlzRmlsZSAuc3NoL2F1dGhvcml6ZWRfa2V5cwogICAgICBYMTFGb3J3YXJkaW5nIG5vCiAgICAgIE1heEF1dGhUcmllcyAzCiAgICAgIExvZ2luR3JhY2VUaW1lIDMwCiAgICAgIEFsbG93VXNlcnMgeWFzaAoKcnVuY21kOgogIC0gc3lzdGVtY3RsIHJlc3RhcnQgc3NoCiAgLSB1ZncgZGVmYXVsdCBkZW55IGluY29taW5nCiAgLSB1ZncgZGVmYXVsdCBhbGxvdyBvdXRnb2luZwogIC0gdWZ3IGFsbG93IDIxMDAxL3RjcCBjb21tZW50ICdTU0ggY3VzdG9tIHBvcnQnCiAgLSB1ZncgLS1mb3JjZSBlbmFibGUK",
+            "dedicated_host_group_id": "",
+            "dedicated_host_id": "",
+            "disable_password_authentication": true,
+            "disk_controller_type": "SCSI",
+            "edge_zone": "",
+            "encryption_at_host_enabled": false,
+            "eviction_policy": "",
+            "extensions_time_budget": "PT1H30M",
+            "gallery_application": [],
+            "id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Compute/virtualMachines/vm-imanifold-prod",
+            "identity": [],
+            "license_type": "",
+            "location": "centralus",
+            "max_bid_price": -1,
+            "name": "vm-imanifold-prod",
+            "network_interface_ids": [
+              "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/networkInterfaces/vm-imanifold-prod-nic"
+            ],
+            "os_disk": [
+              {
+                "caching": "ReadWrite",
+                "diff_disk_settings": [],
+                "disk_encryption_set_id": "",
+                "disk_size_gb": 64,
+                "name": "vm-imanifold-prod_OsDisk_1_5b5cefbb3f3b421ea03ef17b8cdd4bed",
+                "secure_vm_disk_encryption_set_id": "",
+                "security_encryption_type": "",
+                "storage_account_type": "Premium_LRS",
+                "write_accelerator_enabled": false
+              }
+            ],
+            "os_image_notification": [],
+            "patch_assessment_mode": "ImageDefault",
+            "patch_mode": "ImageDefault",
+            "plan": [],
+            "platform_fault_domain": -1,
+            "priority": "Regular",
+            "private_ip_address": "10.0.0.5",
+            "private_ip_addresses": [
+              "10.0.0.5"
+            ],
+            "provision_vm_agent": true,
+            "proximity_placement_group_id": "",
+            "public_ip_address": "172.173.116.43",
+            "public_ip_addresses": [
+              "172.173.116.43"
+            ],
+            "reboot_setting": "",
+            "resource_group_name": "rg-clearresults-prod",
+            "secret": [],
+            "secure_boot_enabled": false,
+            "size": "Standard_B2s",
+            "source_image_id": "",
+            "source_image_reference": [
+              {
+                "offer": "ubuntu-24_04-lts",
+                "publisher": "Canonical",
+                "sku": "server",
+                "version": "latest"
+              }
+            ],
+            "tags": {
+              "Environment": "production",
+              "ManagedBy": "terraform",
+              "Project": "imanifold"
+            },
+            "termination_notification": [],
+            "timeouts": null,
+            "user_data": "",
+            "virtual_machine_id": "078de768-497c-4bd8-85fd-b3621c41d15a",
+            "virtual_machine_scale_set_id": "",
+            "vm_agent_platform_updates_enabled": false,
+            "vtpm_enabled": false,
+            "zone": ""
+          },
+          "sensitive_attributes": [
+            [
+              {
+                "type": "get_attr",
+                "value": "admin_password"
+              }
+            ],
+            [
+              {
+                "type": "get_attr",
+                "value": "custom_data"
+              }
+            ]
+          ],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoyNzAwMDAwMDAwMDAwLCJkZWxldGUiOjI3MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjoyNzAwMDAwMDAwMDAwfX0=",
+          "dependencies": [
+            "azurerm_network_interface.main",
+            "azurerm_public_ip.main",
+            "data.azurerm_resource_group.main",
+            "data.azurerm_subnet.main"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_network_interface",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "accelerated_networking_enabled": false,
+            "applied_dns_servers": [],
+            "auxiliary_mode": "",
+            "auxiliary_sku": "",
+            "dns_servers": [],
+            "edge_zone": "",
+            "enable_accelerated_networking": false,
+            "enable_ip_forwarding": false,
+            "id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/networkInterfaces/vm-imanifold-prod-nic",
+            "internal_dns_name_label": "",
+            "internal_domain_name_suffix": "es4cbch3omtexamow2syciczge.gx.internal.cloudapp.net",
+            "ip_configuration": [
+              {
+                "gateway_load_balancer_frontend_ip_configuration_id": "",
+                "name": "internal",
+                "primary": true,
+                "private_ip_address": "10.0.0.5",
+                "private_ip_address_allocation": "Dynamic",
+                "private_ip_address_version": "IPv4",
+                "public_ip_address_id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/publicIPAddresses/vm-imanifold-prod-pip",
+                "subnet_id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/virtualNetworks/clearresults-prod-vnet/subnets/clearresults-prod-subnet1"
+              }
+            ],
+            "ip_forwarding_enabled": false,
+            "location": "centralus",
+            "mac_address": "7C-ED-8D-E1-E5-9F",
+            "name": "vm-imanifold-prod-nic",
+            "private_ip_address": "10.0.0.5",
+            "private_ip_addresses": [
+              "10.0.0.5"
+            ],
+            "resource_group_name": "rg-clearresults-prod",
+            "tags": {
+              "Environment": "production",
+              "ManagedBy": "terraform",
+              "Project": "imanifold"
+            },
+            "timeouts": null,
+            "virtual_machine_id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Compute/virtualMachines/vm-imanifold-prod"
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjE4MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjoxODAwMDAwMDAwMDAwfX0=",
+          "dependencies": [
+            "azurerm_public_ip.main",
+            "data.azurerm_resource_group.main",
+            "data.azurerm_subnet.main"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_network_interface_security_group_association",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/networkInterfaces/vm-imanifold-prod-nic|/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/networkSecurityGroups/vm-imanifold-prod-nsg",
+            "network_interface_id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/networkInterfaces/vm-imanifold-prod-nic",
+            "network_security_group_id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/networkSecurityGroups/vm-imanifold-prod-nsg",
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjE4MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMH19",
+          "dependencies": [
+            "azurerm_network_interface.main",
+            "azurerm_network_security_group.main",
+            "azurerm_public_ip.main",
+            "data.azurerm_resource_group.main",
+            "data.azurerm_subnet.main"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_network_security_group",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/networkSecurityGroups/vm-imanifold-prod-nsg",
+            "location": "centralus",
+            "name": "vm-imanifold-prod-nsg",
+            "resource_group_name": "rg-clearresults-prod",
+            "security_rule": [
+              {
+                "access": "Allow",
+                "description": "",
+                "destination_address_prefix": "*",
+                "destination_address_prefixes": [],
+                "destination_application_security_group_ids": [],
+                "destination_port_range": "21001",
+                "destination_port_ranges": [],
+                "direction": "Inbound",
+                "name": "allow-ssh",
+                "priority": 100,
+                "protocol": "Tcp",
+                "source_address_prefix": "103.249.40.26/32",
+                "source_address_prefixes": [],
+                "source_application_security_group_ids": [],
+                "source_port_range": "*",
+                "source_port_ranges": []
+              },
+              {
+                "access": "Allow",
+                "description": "",
+                "destination_address_prefix": "*",
+                "destination_address_prefixes": [],
+                "destination_application_security_group_ids": [],
+                "destination_port_range": "21009",
+                "destination_port_ranges": [],
+                "direction": "Inbound",
+                "name": "allow-nginx",
+                "priority": 110,
+                "protocol": "Tcp",
+                "source_address_prefix": "*",
+                "source_address_prefixes": [],
+                "source_application_security_group_ids": [],
+                "source_port_range": "*",
+                "source_port_ranges": []
+              },
+              {
+                "access": "Deny",
+                "description": "",
+                "destination_address_prefix": "*",
+                "destination_address_prefixes": [],
+                "destination_application_security_group_ids": [],
+                "destination_port_range": "22",
+                "destination_port_ranges": [],
+                "direction": "Inbound",
+                "name": "deny-default-ssh",
+                "priority": 200,
+                "protocol": "Tcp",
+                "source_address_prefix": "*",
+                "source_address_prefixes": [],
+                "source_application_security_group_ids": [],
+                "source_port_range": "*",
+                "source_port_ranges": []
+              }
+            ],
+            "tags": {
+              "Environment": "production",
+              "ManagedBy": "terraform",
+              "Project": "imanifold"
+            },
+            "timeouts": null
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjE4MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjoxODAwMDAwMDAwMDAwfX0=",
+          "dependencies": [
+            "data.azurerm_resource_group.main"
+          ]
+        }
+      ]
+    },
+    {
+      "mode": "managed",
+      "type": "azurerm_public_ip",
+      "name": "main",
+      "provider": "provider[\"registry.terraform.io/hashicorp/azurerm\"]",
+      "instances": [
+        {
+          "schema_version": 0,
+          "attributes": {
+            "allocation_method": "Static",
+            "ddos_protection_mode": "VirtualNetworkInherited",
+            "ddos_protection_plan_id": null,
+            "domain_name_label": null,
+            "edge_zone": "",
+            "fqdn": null,
+            "id": "/subscriptions/6fc36091-da41-4699-b496-7ac25a01bd3b/resourceGroups/rg-clearresults-prod/providers/Microsoft.Network/publicIPAddresses/vm-imanifold-prod-pip",
+            "idle_timeout_in_minutes": 4,
+            "ip_address": "172.173.116.43",
+            "ip_tags": {},
+            "ip_version": "IPv4",
+            "location": "centralus",
+            "name": "vm-imanifold-prod-pip",
+            "public_ip_prefix_id": null,
+            "resource_group_name": "rg-clearresults-prod",
+            "reverse_fqdn": null,
+            "sku": "Standard",
+            "sku_tier": "Regional",
+            "tags": {
+              "Environment": "production",
+              "ManagedBy": "terraform",
+              "Project": "imanifold"
+            },
+            "timeouts": null,
+            "zones": []
+          },
+          "sensitive_attributes": [],
+          "identity_schema_version": 0,
+          "private": "eyJlMmJmYjczMC1lY2FhLTExZTYtOGY4OC0zNDM2M2JjN2M0YzAiOnsiY3JlYXRlIjoxODAwMDAwMDAwMDAwLCJkZWxldGUiOjE4MDAwMDAwMDAwMDAsInJlYWQiOjMwMDAwMDAwMDAwMCwidXBkYXRlIjoxODAwMDAwMDAwMDAwfX0=",
+          "dependencies": [
+            "data.azurerm_resource_group.main"
+          ]
+        }
+      ]
+    }
+  ],
+  "check_results": null
+}

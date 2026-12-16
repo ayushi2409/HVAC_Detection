@@ -1,0 +1,77 @@
+name: Deploy Dashboard App (SSR)
+
+permissions:
+  contents: read
+  packages: read
+  id-token: write
+
+on:
+  push:
+    branches:
+      - main
+      - staging
+      - dev
+    paths:
+      - apps/dashboard/**/*
+
+  workflow_dispatch:
+    inputs:
+      environment:
+        description: "Environment to deploy to"
+        default: "development"
+        type: choice
+        options:
+          - development
+          - staging
+          - production
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.compute.outputs.matrix }}
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+          fetch-tags: 0
+
+      - name: compute
+        id: compute
+        shell: bash
+        run: |
+          if [ "${{github.event_name}}" = "push" ]; then
+            if [ "${{ github.ref }}" = "refs/heads/main" ]; then
+              echo "matrix=$(cat ./.github/workflows/matrix/dashboard/prod.json | jq -r tostring)" >> "$GITHUB_OUTPUT"
+            fi
+
+            if [ "${{ github.ref }}" = "refs/heads/dev" ]; then
+              echo "matrix=$(cat ./.github/workflows/matrix/dashboard/dev.json | jq -r tostring)" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+          if [ "${{github.event_name}}" = "workflow_dispatch" ]; then
+            if [ "${{ inputs.environment }}" = "production" ]; then
+              echo "matrix=$(cat ./.github/workflows/matrix/dashboard/prod.json | jq -r tostring)" >> "$GITHUB_OUTPUT"
+            elif [ "${{ inputs.environment }}" = "staging" ]; then
+              echo "matrix=$(cat ./.github/workflows/matrix/dashboard/staging.json | jq -r tostring)" >> "$GITHUB_OUTPUT"
+            elif [ "${{ inputs.environment }}" = "development" ]; then
+              echo "matrix=$(cat ./.github/workflows/matrix/dashboard/dev.json | jq -r tostring)" >> "$GITHUB_OUTPUT"
+            fi
+          fi
+
+  deploy:
+    needs: prepare
+    uses: ./.github/workflows/deploy.yml
+    secrets: inherit
+    strategy:
+      matrix: ${{ fromJson(needs.prepare.outputs.matrix) }}
+    with:
+      app-name: ${{ matrix.app-name }}
+      branchref: ${{ github.ref_name }}
+      dockerfile: docker/dashboard.Dockerfile
+      environment: ${{ matrix.environment }}
+      resource-group: ${{ matrix.resource-group }}
+      working-directory: apps/dashboard

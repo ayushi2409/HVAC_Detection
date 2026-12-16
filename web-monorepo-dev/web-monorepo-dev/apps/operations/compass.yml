@@ -1,0 +1,26 @@
+name: "@nclarity/operations"
+id: ari:cloud:compass:81c10ac7-908e-4ac0-a6d6-23e8d433e1d6:component/9dea4d6b-89c3-4b06-952c-a508f1a684c1/528726a4-107e-4b99-a4c1-3989fe7301c8
+description: "nClarity Operations and Customer Success portal for managing nClarity.com\nThe operations project will cover the nClarity Ops/Sales/Customer Success, etc. Pages/Admin Rights, for running nClarity as a service, managing accounts, etc."
+configVersion: 1
+typeId: APPLICATION
+ownerId: ari:cloud:teams::team/8afd2355-8c3f-4913-96a6-dc7102b81719
+fields:
+  tier: 4
+  lifecycle: Active
+links:
+  - name: App Repository
+    type: REPOSITORY
+    url: https://github.com/nClarity/web-monorepo/tree/dev/apps/operations
+  - name: null
+    type: PROJECT
+    url: https://nclarity.atlassian.net/browse/DEV
+relationships:
+  DEPENDS_ON:
+    - ari:cloud:compass:81c10ac7-908e-4ac0-a6d6-23e8d433e1d6:component/9dea4d6b-89c3-4b06-952c-a508f1a684c1/57778e72-2a47-4f82-a06f-1703b8b6a15a
+labels:
+  - language:typescript
+  - source:github
+customFields:
+  - name: "Technologies"
+    type: text
+    value: "React.js, Typescript, TailwindCSS, MUI"

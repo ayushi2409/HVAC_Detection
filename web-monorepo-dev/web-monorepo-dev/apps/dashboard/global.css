@@ -1,0 +1,246 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer components {
+  /* Azure Maps styling */
+  .mapboxgl-canvas {
+    @apply rounded-xl;
+  }
+
+  body .alert-reviewed {
+    @apply bg-reviewedAlert/25;
+    @apply text-reviewedAlert;
+  }
+
+  body .alert-moderate {
+    @apply bg-moderateAlertSeverity;
+    @apply text-moderateAlertSeverity;
+  }
+
+  body .alert-moderate:hover {
+    @apply bg-moderateAlertSeverity;
+    @apply text-moderateAlertSeverity;
+  }
+
+  body .alert-general {
+    @apply bg-generalAlertSeverity;
+    @apply text-generalAlertSeverity;
+  }
+
+  body .alert-general:hover {
+    @apply bg-generalAlertSeverity;
+    @apply text-generalAlertSeverity;
+  }
+
+  body .alert-critical {
+    @apply bg-criticalAlertSeverity;
+    @apply text-criticalAlertSeverity;
+  }
+
+  body .alert-critical:hover {
+    @apply bg-criticalAlertSeverity;
+    @apply text-criticalAlertSeverity;
+  }
+
+  body .alert-stable {
+    @apply bg-stableAlertSeverity;
+    @apply text-stableAlertSeverity;
+  }
+
+  body .alert-stable:hover {
+    @apply bg-stableAlertSeverity;
+    @apply text-stableAlertSeverity;
+  }
+}
+
+.alert-reviewed {
+  @apply bg-status-reviewed;
+  @apply text-statusText-reviewed;
+}
+
+.alert-Moderate {
+  @apply bg-moderateAlertSeverity;
+  @apply text-moderateAlertSeverity;
+}
+
+.alert-Moderate:hover {
+  @apply bg-moderateAlertSeverity;
+  @apply text-moderateAlertSeverity;
+}
+
+.alert-General {
+  @apply bg-generalAlertSeverity;
+  @apply text-generalAlertSeverity;
+}
+
+.alert-General:hover {
+  @apply bg-generalAlertSeverity;
+  @apply text-generalAlertSeverity;
+}
+
+.alert-Critical {
+  @apply bg-criticalAlertSeverity;
+  @apply text-criticalAlertSeverity;
+}
+
+.alert-Critical:hover {
+  @apply bg-criticalAlertSeverity;
+  @apply text-criticalAlertSeverity;
+}
+
+.alert-Stable {
+  @apply bg-stableAlertSeverity;
+  @apply text-stableAlertSeverity;
+}
+
+.alert-Stable:hover {
+  @apply bg-stableAlertSeverity;
+  @apply text-stableAlertSeverity;
+}
+
+.highcharts-legend-item {
+  @apply block;
+  @apply w-full;
+  @apply mb-2;
+}
+
+.highcharts-legend-item span {
+  @apply block;
+  @apply w-44;
+  @apply mb-2;
+}
+
+.highcharts-credits {
+  display: none;
+}
+
+.highcharts-label.highcharts-range-input text {
+  color: #6f359e !important;
+  fill: #6f359e !important;
+}
+
+.text-cooling {
+  color: #1395ba;
+}
+
+.text-heating {
+  color: #e74c3c;
+}
+
+.min-h-app {
+  min-height: calc(100vh - 115px);
+}
+
+.status-general {
+  @apply text-generalAlertSeverity;
+}
+
+.status-moderate {
+  @apply text-moderateAlertSeverity;
+}
+
+.status-critical {
+  @apply text-criticalAlertSeverity;
+}
+
+.status-stable {
+  @apply text-stableAlertSeverity;
+}
+
+.status-reviewed {
+  @apply text-reviewedAlert;
+}
+
+.bg-status-general {
+  @apply bg-generalAlertSeverity;
+}
+
+.bg-status-moderate {
+  @apply bg-moderateAlertSeverity;
+}
+
+.bg-status-critical {
+  @apply bg-criticalAlertSeverity;
+}
+
+.bg-status-stable {
+  @apply bg-stableAlertSeverity;
+  @apply text-stableAlertSeverity;
+}
+
+.bg-status-reviewed {
+  @apply bg-reviewedAlert/25;
+  @apply text-reviewedAlert;
+}
+
+.tos_wrapper {
+  background-color: white;
+}
+
+.tos_container {
+  font-family: sans-serif;
+}
+
+.MsoNormal {
+  margin: 0;
+  margin-left: 17.85pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  line-height: normal;
+}
+
+.MsoListParagraph {
+  font-size: 16px;
+  margin: 0;
+  margin-left: 17.85pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  text-indent: -17.85pt;
+  line-height: normal;
+  page-break-after: avoid;
+}
+
+.MsoListParagraphCxSpFirst {
+  margin: 0;
+  margin-left: 35.7pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  text-indent: -17.85pt;
+  line-height: normal;
+}
+
+.MsoListParagraphCxSpMiddle {
+  margin: 0;
+  margin-left: 35.7pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  text-indent: -17.85pt;
+  line-height: normal;
+}
+
+.MsoListParagraphCxSpLast {
+  margin: 0;
+  margin-left: 35.7pt;
+  text-align: justify;
+  text-justify: inter-ideograph;
+  text-indent: -17.85pt;
+  line-height: normal;
+}
+
+body.app {
+  background-color: rgb(249, 250, 251);
+  height: 100%;
+}
+
+legend {
+  width: 0;
+}
+
+.vertical-lr {
+  writing-mode: vertical-lr;
+}
+
+.atlas-map .atlas-control-container .subcontrol-container {
+  z-index: 30;
+}

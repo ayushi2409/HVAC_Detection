@@ -1,0 +1,27 @@
+{
+  "feature": "hub-008-buildops-integration-fixes",
+  "hubSha": "9ec4df525abb5796a97867aaf6db25c6145ee441",
+  "tasks": [
+    "T002",
+    "T013",
+    "T014",
+    "T044",
+    "T017",
+    "T018",
+    "T019",
+    "T020",
+    "T026",
+    "T027",
+    "T041",
+    "T033",
+    "T034",
+    "T035",
+    "T036",
+    "T037"
+  ],
+  "hashes": {
+    "spec.md": "5d42641ace4d47d9e5e915cee6990335085a2ff7279c20a1c6e22b6376b19f73",
+    "plan.md": "b860bbbe62888923c225910180f90623e6288ab591460b89474313df00fac628",
+    "tasks.md": "4dc218661d0a50fb01f75a725a1e3e1fdde19637aaf51c38a7cf5bb5806a95b3"
+  }
+}

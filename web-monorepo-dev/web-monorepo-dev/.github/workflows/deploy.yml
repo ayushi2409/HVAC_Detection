@@ -1,0 +1,74 @@
+name: Deploy App
+
+permissions:
+  contents: read
+  packages: read
+  id-token: write
+
+on:
+  workflow_call:
+    inputs:
+      environment:
+        required: true
+        type: string
+
+      branchref:
+        required: true
+        type: string
+
+      working-directory:
+        required: true
+        type: string
+
+      app-name:
+        required: true
+        type: string
+
+      resource-group:
+        required: true
+        type: string
+
+      dockerfile:
+        required: true
+        type: string
+
+concurrency:
+  group: ${{ github.workflow }}-${{ inputs.environment }}
+
+jobs:
+  # version:
+  #   runs-on: ubuntu-latest
+  #   permissions:
+  #     contents: write
+  #   outputs:
+  #     version: ${{ steps.set-version.outputs.nextVersion }}
+  #     tag: ${{ steps.set-version.outputs.tagName }}
+
+  #   steps:
+  #     - name: Checkout code
+  #       uses: actions/checkout@v4
+  #       with:
+  #         ref: ${{ inputs.branchref }}
+  #         token: ${{ secrets.SEMANTIC_RELEASE_PAT }}
+
+  #     - name: Compute version
+  #       id: set-version
+  #       uses: ./actions/version
+  #       env:
+  #         JIRA_PROJECT_KEY: ${{ vars.JIRA_PROJECT_KEY }}
+  #         JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+  #         JIRA_USERNAME: ${{ secrets.JIRA_USERNAME }}
+  #         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+  #       with:
+  #         workingDirectory: ${{ inputs.working-directory }}
+  #         appName: ${{ inputs.app-name }}
+
+  docker:
+    uses: ./.github/workflows/docker.yml
+    secrets: inherit
+    with:
+      app-name: ${{ inputs.app-name }}
+      resource-group: ${{ inputs.resource-group }}
+      environment: ${{ inputs.environment }}
+      dockerfile: ${{ inputs.dockerfile }}
+      working-directory: ${{ inputs.working-directory }}

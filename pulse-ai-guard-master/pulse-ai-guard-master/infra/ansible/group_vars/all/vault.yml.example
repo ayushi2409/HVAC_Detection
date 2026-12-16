@@ -1,0 +1,17 @@
+---
+# Copy to vault.yml then encrypt with:
+#   ansible-vault encrypt group_vars/all/vault.yml
+#
+# To run the playbook:
+#   ansible-playbook -i inventory playbooks/site.yml --ask-vault-pass
+#
+# vault.yml is gitignored — never commit unencrypted secrets.
+
+app_user_passwords:
+  mradul:   "ChangeMe-mradul"
+  prakhar:  "ChangeMe-prakhar"
+  ayushi:   "ChangeMe-ayushi"
+  staging:  "ChangeMe-staging"
+
+# Optional: leave empty to keep MySQL root on default auth_socket (login via `sudo mysql`).
+mysql_root_password: ""
